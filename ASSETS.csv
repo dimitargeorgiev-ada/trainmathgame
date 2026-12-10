@@ -1,0 +1,51 @@
+file name,source URL,file size (bytes),pixel dimensions,licence,notes
+assets/art/landscape.png,n/a (generated in-project),36122,2048x320,Original project artwork (generated),Layered hazy wooded landscape; tools/generate_environment.py
+assets/art/rail_car_465.png,https://commons.wikimedia.org/wiki/File:Southeastern_Class_465.png,3281,643x119,CC BY-SA 4.0,WestRail642fan; cropped Class 465 trailer; see tools/reference/ATTRIBUTION.md
+assets/art/rail_car_700.png,https://commons.wikimedia.org/wiki/File:Thameslink_Class_700-0.png,4445,666x188,CC BY-SA 4.0,WestRail642fan; cropped trailer car; see tools/reference/ATTRIBUTION.md
+assets/art/rail_car_se.png,https://commons.wikimedia.org/wiki/File:Southeastern_Class_375-6_SE_Refurb.png,2832,599x119,CC BY-SA 4.0,WestRail642fan; cropped trailer car; see tools/reference/ATTRIBUTION.md
+assets/art/sky_atmosphere.png,n/a (generated in-project),105226,1280x720,Original project artwork (generated),Atmospheric gradient sky with layered blurred clouds; tools/generate_environment.py
+assets/art/station.png,n/a (generated in-project),16626,256x160,Original project artwork (generated),"Southeastern platform station: brick building, slate roof and chimney, canopy, southeastern sign, clock, sash windows, WAY OUT entrance, bench, departure board and yellow platform edge"
+assets/art/track_ballast.png,n/a (generated in-project),48945,512x104,Original project artwork (generated),Seeded stone ballast with concrete sleepers and reflective rail heads; tools/generate_environment.py
+assets/art/train_commuter.png,https://commons.wikimedia.org/wiki/File:Southeastern_Class_375-6_SE_Refurb.png,3181,622x119,CC BY-SA 4.0,WestRail642fan; cropped driving car; see tools/reference/ATTRIBUTION.md
+assets/art/train_highspeed.png,https://commons.wikimedia.org/wiki/File:Thameslink_Class_700-0.png,4581,681x188,CC BY-SA 4.0,WestRail642fan; cropped driving car; see tools/reference/ATTRIBUTION.md
+assets/art/train_networker.png,https://commons.wikimedia.org/wiki/File:Southeastern_Class_465.png,4463,680x119,CC BY-SA 4.0,WestRail642fan; cropped Class 465 driving car; see tools/reference/ATTRIBUTION.md
+assets/audio/class375_accelerate.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/5/50/333%2C357_up.ogg,233124,n/a,Unverified SCR Wiki audio rights,Related traction substitute; see assets/audio/SOURCES.md
+assets/audio/class375_doors_close.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/e/e3/377_close.ogg,50766,n/a,Unverified SCR Wiki audio rights,Class 377 door substitute
+assets/audio/class375_doors_open.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/e/e1/377%2C379%2C387dooropen.ogg,55306,n/a,Unverified SCR Wiki audio rights,Electrostar door substitute
+assets/audio/class375_horn.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/d/d4/Electrostar_horn.ogg,62861,n/a,Unverified SCR Wiki audio rights,Electrostar horn
+assets/audio/class465_accelerate.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/d/da/465_Power.ogg,551395,n/a,Unverified SCR Wiki audio rights,Class 465 power
+assets/audio/class465_decelerate.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/e/ed/465_Deccelerate.ogg,347089,n/a,Unverified SCR Wiki audio rights,Class 465 deceleration
+assets/audio/class465_doors_close.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/9/99/465_close.ogg,46686,n/a,Unverified SCR Wiki audio rights,Class 465 doors closing
+assets/audio/class465_doors_open.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/5/5d/465_open.ogg,68158,n/a,Unverified SCR Wiki audio rights,Class 465 doors opening
+assets/audio/class465_horn.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/4/46/380_horn.ogg,26863,n/a,Unverified SCR Wiki audio rights,Class 380-named shared horn from Class 465 page
+assets/audio/class700_accelerate.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/d/dc/717accelerate.ogg,284124,n/a,Unverified SCR Wiki audio rights,Shared Desiro City clip; see assets/audio/SOURCES.md
+assets/audio/class700_doors_close.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/d/d4/707_close.ogg,32184,n/a,Unverified SCR Wiki audio rights,Shared Desiro City clip; see assets/audio/SOURCES.md
+assets/audio/class700_doors_open.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/a/ac/Dcity_doors_open.ogg,62694,n/a,Unverified SCR Wiki audio rights,Shared Desiro City clip; see assets/audio/SOURCES.md
+assets/audio/class700_horn.ogg,https://static.wikia.nocookie.net/scr-unofficial-main/images/0/09/DesiroCityHorn.ogg,9309,n/a,Unverified SCR Wiki audio rights,Shared Desiro City clip; see assets/audio/SOURCES.md
+assets/emoji/1F3AB.png,https://openmoji.org/data/color/svg/1F3AB.svg,9632,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F3C1.png,https://openmoji.org/data/color/svg/1F3C1.svg,2597,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F3C6.png,https://openmoji.org/data/color/svg/1F3C6.svg,6970,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F3E0.png,https://openmoji.org/data/color/svg/1F3E0.svg,4403,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F4A1.png,https://openmoji.org/data/color/svg/1F4A1.svg,7675,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F4D6.png,https://openmoji.org/data/color/svg/1F4D6.svg,4519,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F4EF.png,https://openmoji.org/data/color/svg/1F4EF.svg,12740,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F507.png,https://openmoji.org/data/color/svg/1F507.svg,7773,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F50A.png,https://openmoji.org/data/color/svg/1F50A.svg,5284,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F512.png,https://openmoji.org/data/color/svg/1F512.svg,6139,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F535.png,https://openmoji.org/data/color/svg/1F535.svg,7323,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F682.png,https://openmoji.org/data/color/svg/1F682.svg,7473,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F686.png,https://openmoji.org/data/color/svg/1F686.svg,4466,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F689.png,https://openmoji.org/data/color/svg/1F689.svg,8752,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F6AA.png,https://openmoji.org/data/color/svg/1F6AA.svg,2745,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F6E4.png,https://openmoji.org/data/color/svg/1F6E4.svg,7911,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1F9EE.png,https://openmoji.org/data/color/svg/1F9EE.svg,9556,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/1FA99.png,https://openmoji.org/data/color/svg/1FA99.svg,14418,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/23F0.png,https://openmoji.org/data/color/svg/23F0.svg,9176,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/23F1.png,https://openmoji.org/data/color/svg/23F1.svg,9654,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/23F8.png,https://openmoji.org/data/color/svg/23F8.svg,570,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/2699.png,https://openmoji.org/data/color/svg/2699.svg,11548,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/26A0.png,https://openmoji.org/data/color/svg/26A0.svg,5907,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/2705.png,https://openmoji.org/data/color/svg/2705.svg,6952,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/274C.png,https://openmoji.org/data/color/svg/274C.svg,8113,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+assets/emoji/2B50.png,https://openmoji.org/data/color/svg/2B50.svg,7267,128x128,CC BY-SA 4.0 (OpenMoji),Colour emoji sprite; SVG converted to 128x128 PNG
+script/lib/kaplay.js,https://kaplayjs.com/,199372,n/a,MIT (Kaplay),Game engine library
