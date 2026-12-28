@@ -11,24 +11,16 @@ kaplay({
 
 // Every sprite / icon below is a sprite from https://openmoji.org/
 const EMOJI = {
-  locomotive: "1F682", railCar: "1F683", highSpeed: "1F684", bullet: "1F685",
-  train: "1F686", metro: "1F687", station: "1F689", track: "1F6E4",
-  signal: "1F6A5", ticket: "1F3AB", horn: "1F4EF", loudspeaker: "1F4E2",
-  door: "1F6AA", bell: "1F514", mute: "1F507", volume: "1F50A",
-  alarm: "23F0", stopwatch: "23F1", timer: "23F2", clock: "1F570",
-  check: "2705", cross: "274C", question: "2753", warn: "26A0",
+  locomotive: "1F682",
+  train: "1F686", station: "1F689", track: "1F6E4",
+  ticket: "1F3AB", horn: "1F4EF",
+  door: "1F6AA", mute: "1F507", volume: "1F50A",
+  alarm: "23F0", stopwatch: "23F1",
+  check: "2705", cross: "274C", warn: "26A0",
   lock: "1F512", star: "2B50", coin: "1FA99", trophy: "1F3C6",
-  medal: "1F947", bulb: "1F4A1", book: "1F4D6", gear: "2699",
-  home: "1F3E0", pause: "23F8", flag: "1F3C1", chart: "1F4CA",
-  sparkles: "2728", party: "1F389", fireworks: "1F386",
-  thumbsUp: "1F44D", thumbsDown: "1F44E",
-  green: "1F7E2", red: "1F534", yellow: "1F7E1", blue: "1F535",
-  black: "2B1B", white: "2B1C", abacus: "1F9EE", brain: "1F9E0",
-  city: "1F3D9", dusk: "1F306", sunrise: "1F304",
-  tree: "1F333", pine: "1F332", cow: "1F404",
-  house: "1F3E1", office: "1F3E2", building: "1F3D7",
-  bridge: "1F309", wave: "1F30A", beach: "1F3D6",
-  mountain: "1F5FB", person: "1F9D1", child: "1F9D2", steam: "1F4A8",
+  bulb: "1F4A1", book: "1F4D6", gear: "2699",
+  home: "1F3E0", pause: "23F8", flag: "1F3C1",
+  blue: "1F535", abacus: "1F9EE",
 };
 
 function emojiKey(name) { return "emoji_" + EMOJI[name]; }
