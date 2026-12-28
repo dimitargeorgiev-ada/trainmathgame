@@ -104,15 +104,6 @@ function addDriverCab(getState) {
         box(bx-19*boardScale,by-115*boardScale,38*boardScale,34*boardScale,pale);
         txt(String(st.trainCars || 4),bx-8*boardScale,by-108*boardScale,Math.max(8,20*boardScale),ink);
       }
-      st.route.signals.forEach((sig, i) => {
-        const delta = sig-st.distance;
-        if (delta < -10 || delta > 450) return;
-        const p = 1-clamp(delta/480, 0, 1);
-        const x = 640+330*p, y = horizon+150*p;
-        line(x,y,x,y-85*p,4,steel);
-        box(x-11*p,y-105*p,22*p,43*p,ink);
-        drawCircle({ pos: vec2(x,y-85*p), radius: 5*p, color: st.signals[i].released ? COLORS.green : COLORS.red });
-      });
       // Windscreen frame, seals and instrument desk.
       box(0,94,58,430,ink); box(1222,94,58,430,ink);
       line(59,96,98,499,14,steel); line(1221,96,1182,499,14,steel);

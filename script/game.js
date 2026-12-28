@@ -1,6 +1,6 @@
 /* Train Math - Kaplay scenes and gameplay.
    Twelve storyboard frames: title, routes, train shed, departure, cruising,
-   red signal, platform approach, station question, correct / retry,
+   platform approach, station question, correct / retry,
    countryside and results. */
 
 loadAllEmoji();
@@ -12,6 +12,27 @@ function goto(sceneName, ...args) {
   setCursor("default");
   go(sceneName, ...args);
 }
+
+const developerButton = document.getElementById("developer-toggle");
+developerButton.addEventListener("click", () => {
+  if (regularSave === null) {
+    regularSave = save;
+    save = {
+      ...JSON.parse(JSON.stringify(regularSave)),
+      unlockedRoutes: ROUTES.map(route => route.id),
+      ownedTrains: TRAINS.map(train => train.id),
+    };
+  } else {
+    save = regularSave;
+    regularSave = null;
+    Sfx.muted = !!save.muted;
+  }
+  const active = regularSave !== null;
+  developerButton.setAttribute("aria-pressed", String(active));
+  developerButton.textContent = active ? "Dev: End test mode" : "Dev: Unlock all";
+  goto("title");
+  document.getElementById("game-content").focus();
+});
 
 /* ---------- small drawing helpers ---------- */
 
@@ -169,25 +190,22 @@ function clearTagged(tag) { get(tag).forEach((o) => o.destroy()); }
 
 /* ---------- menu backdrop (city station / countryside) ---------- */
 
-function addMenuBackdrop(getT) {
+function addMenuBackdrop() {
   add([
     z(-100),
     {
       draw() {
-        const t = getT ? getT() : 0;
         drawRect({ pos: vec2(0, 0), width: width(), height: height(), color: rgb(72, 116, 151) });
         drawSprite({ sprite: artKey("atmosphere"), pos: vec2(0, 0), width: 1280, height: 720 });
         for (let i = 0; i < 7; i++) {
-          const x = ((i * 230 - t * 22) % 1610 + 1610) % 1610 - 160;
+          const x = i * 230 - 160;
           const y = 80 + hash(i) * 120;
           drawCircle({ pos: vec2(x, y), radius: 34, color: rgb(236, 246, 250), opacity: 0.55 });
           drawCircle({ pos: vec2(x + 40, y - 12), radius: 26, color: rgb(236, 246, 250), opacity: 0.5 });
         }
-        const base = Math.floor(t * 12 / 150);
         for (let k = -1; k < 11; k++) {
-          const idx = base + k;
-          const x = idx * 150 - t * 12;
-          const h = 90 + hash(idx + 3) * 190;
+          const x = k * 150;
+          const h = 90 + hash(k + 3) * 190;
           drawRect({ pos: vec2(x, GROUND - h), width: 116, height: h, color: rgb(48, 73, 96), opacity: 0.85 });
           drawRect({ pos: vec2(x + 20, GROUND - h + 22), width: 16, height: 20, color: rgb(255, 221, 130), opacity: 0.55 });
         }
@@ -206,9 +224,7 @@ function addMenuBackdrop(getT) {
 
 scene("title", () => {
   Sfx.startMusic("menu");
-  let t = 0;
-  addMenuBackdrop(() => t);
-  onUpdate(() => { t += dt(); });
+  addMenuBackdrop();
 
   // The Class 375 sprites are cropped from the real reference, so they are long
   // and low; place the driving car at the front and abut one carriage behind it.
@@ -237,7 +253,7 @@ scene("title", () => {
     { icon: "ticket", border: COLORS.green, z: 9 });
   neonButton("ROUTES", 364, 418, 246, 62, () => goto("routes"),
     { icon: "track", border: COLORS.yellow, z: 9 });
-  neonButton("TRAINS", 100, 494, 246, 58, () => goto("trains", 0),
+  neonButton("TRAINS", 100, 494, 246, 58, () => goto("trains"),
     { icon: "locomotive", border: COLORS.cyan, z: 9 });
   neonButton("HOW TO PLAY", 364, 494, 246, 58, () => goto("tutorial", "title"),
     { icon: "book", border: COLORS.cyan, size: 21, z: 9 });
@@ -259,7 +275,7 @@ scene("title", () => {
   label("Points: " + save.points + "   |   Routes: " + save.unlockedRoutes.length + "/3",
     742, 318, 18, { color: COLORS.cyan, z: 8 });
 
-  label("v1.0  -  Prototype for PC  -  All sprites from OpenMoji", 70, 676, 15,
+  label("v1.0  -  Prototype for PC  -  F toggles fullscreen", 70, 676, 15,
     { color: rgb(228, 238, 244), z: 8 });
   label("Keyboard: W / S drive  -  E doors  -  H horn  -  1-4 answer  -  ESC pause",
     70, 700, 14, { color: rgb(218, 232, 240), z: 8 });
@@ -270,9 +286,7 @@ scene("title", () => {
 /* ---------- FRAME 02: route select ---------- */
 
 scene("routes", () => {
-  let t = 0;
-  addMenuBackdrop(() => t);
-  onUpdate(() => { t += dt(); });
+  addMenuBackdrop();
 
   label("SELECT A ROUTE", 64, 36, 46, { color: COLORS.yellow, z: 10 });
   label("Finish routes to earn points, then unlock the next line.", 66, 94, 20,
@@ -345,18 +359,18 @@ scene("routes", () => {
 
 /* ---------- FRAME 03: train shed ---------- */
 
-scene("trains", (routeIndex = 0) => {
-  routeIndex = clamp(Number(routeIndex) || 0, 0, ROUTES.length - 1);
-  let t = 0;
-  addMenuBackdrop(() => t);
-  onUpdate(() => { t += dt(); });
+scene("trains", (routeIndex = null) => {
+  const viewOnly = routeIndex === null;
+  if (!viewOnly) routeIndex = clamp(Number(routeIndex) || 0, 0, ROUTES.length - 1);
+  addMenuBackdrop();
 
   label("TRAIN SHED", 64, 36, 46, { color: COLORS.yellow, z: 10 });
-  label("Choose your train for " + ROUTES[routeIndex].name.toUpperCase() + ".", 66, 94, 20,
+  label(viewOnly ? "Browse the fleet. Choose a route from Play to drive."
+    : "Choose your train for " + ROUTES[routeIndex].name.toUpperCase() + ".", 66, 94, 20,
     { color: COLORS.white, z: 10 });
   emo("coin", 1084, 60, 44, { z: 10 });
-  const ptsText = label(String(save.points), 1114, 38, 30, { color: COLORS.yellow, z: 10 });
-  neonButton("BACK", 64, 630, 180, 54, () => goto("routes"),
+  label(String(save.points), 1114, 38, 30, { color: COLORS.yellow, z: 10 });
+  neonButton("BACK", 64, 630, 180, 54, () => goto(viewOnly ? "title" : "routes"),
     { icon: "home", size: 21, z: 10 });
 
   TRAINS.forEach((tr, i) => {
@@ -364,7 +378,7 @@ scene("trains", (routeIndex = 0) => {
     const x = 64 + i * 296;
     const y = 142;
     const owned = isTrainOwned(i);
-    const selected = save.selectedTrain === tr.id;
+    const selected = !viewOnly && save.selectedTrain === tr.id;
     const affordable = save.points >= tr.price;
     panel(x, y, cardW, 420, { border: selected ? COLORS.green : (owned ? COLORS.cyan : (affordable ? COLORS.yellow : COLORS.muted)), z: 4 });
     const previewH = fitHeight(tr.art, 252, 132);
@@ -377,13 +391,14 @@ scene("trains", (routeIndex = 0) => {
       label("SELECTED", x + 24, y + 348, 24, { color: COLORS.green, z: 7 });
       emo("check", x + 244, y + 350, 30, { z: 8 });
     } else if (owned) {
-      label("OWNED - SELECT", x + 24, y + 348, 18, { color: COLORS.cyan, z: 7 });
+      label(viewOnly ? "OWNED" : "OWNED - SELECT", x + 24, y + 348, 18, { color: COLORS.cyan, z: 7 });
     } else {
       label(tr.price + " POINTS", x + 24, y + 348, 22, {
         color: affordable ? COLORS.yellow : COLORS.muted, z: 7,
       });
     }
 
+    if (viewOnly) return;
     const hit = add([rect(cardW, 420, { radius: 4 }), pos(x, y), area(), opacity(0), z(9)]);
     hit.onHover(() => setCursor("pointer"));
     hit.onHoverEnd(() => setCursor("default"));
@@ -401,28 +416,47 @@ scene("trains", (routeIndex = 0) => {
         popText("NEED " + (tr.price - save.points) + " MORE", x + 179, y + 190, COLORS.red);
         return;
       }
-      save.points -= tr.price;
-      save.ownedTrains.push(tr.id);
-      save.selectedTrain = tr.id;
-      storeSave();
-      Sfx.play("buy");
-      ptsText.text = String(save.points);
-      goto("trains", routeIndex);
+      goto("buyTrain", routeIndex, i);
     });
   });
 
+  if (viewOnly) return;
   neonButton("DEPART", 880, 630, 320, 58, () => {
     if (save.seenTutorial) goto("game", routeIndex);
     else goto("tutorial", "game", routeIndex);
   }, { icon: "flag", border: COLORS.green, z: 10 });
 });
 
+scene("buyTrain", (routeIndex, trainIndex) => {
+  const train = TRAINS[trainIndex];
+  const back = () => goto("trains", routeIndex);
+  if (!train || isTrainOwned(trainIndex) || save.points < train.price) { back(); return; }
+  addMenuBackdrop();
+  panel(280, 116, 720, 468, { border: COLORS.yellow, z: 5 });
+  label("CONFIRM PURCHASE", 640, 172, 36, { anchor: "center", color: COLORS.yellow, z: 8 });
+  art(train.art, 640, 265, fitHeight(train.art, 440, 95), { z: 8 });
+  label(train.name + " costs " + train.price + " points.", 640, 350, 25,
+    { anchor: "center", z: 8 });
+  label("Points left after purchase: " + (save.points - train.price), 640, 398, 19,
+    { anchor: "center", color: COLORS.muted, z: 8 });
+  neonButton("CANCEL", 340, 475, 230, 56, back, { border: COLORS.muted, z: 10 });
+  neonButton("CONFIRM BUY", 660, 475, 270, 56, () => {
+    if (!isTrainOwned(trainIndex) && save.points >= train.price) {
+      save.points -= train.price;
+      save.ownedTrains.push(train.id);
+      save.selectedTrain = train.id;
+      storeSave();
+      Sfx.play("buy");
+    }
+    back();
+  }, { icon: "check", border: COLORS.green, z: 10 });
+  onKeyPress("escape", back);
+});
+
 /* ---------- focus-group feedback: tutorial ---------- */
 
 scene("tutorial", (nextScene = "title", ...rest) => {
-  let t = 0;
-  addMenuBackdrop(() => t);
-  onUpdate(() => { t += dt(); });
+  addMenuBackdrop();
 
   label("HOW TO PLAY", 64, 36, 46, { color: COLORS.yellow, z: 10 });
   label("A 20-second quick guide. Take your time at question cards.", 66, 94, 20,
@@ -442,7 +476,7 @@ scene("tutorial", (nextScene = "title", ...rest) => {
     label(row[1], 158, y + 12, 23, { color: COLORS.green, z: 7 });
     label(row[2], 158, y + 44, 20, { color: COLORS.white, z: 7 });
   });
-  label("H = horn   |   Z / X = exterior camera with doors open   |   ESC = pause   |   No time limit",
+  label("H = horn   |   Z / X = camera rear / front   |   F = fullscreen   |   ESC = pause",
     66, 600, 17, { color: COLORS.muted, z: 8 });
 
   function done() {
@@ -458,10 +492,8 @@ scene("tutorial", (nextScene = "title", ...rest) => {
 /* ---------- settings ---------- */
 
 scene("settings", () => {
-  let t = 0;
   let confirmReset = false;
-  addMenuBackdrop(() => t);
-  onUpdate(() => { t += dt(); });
+  addMenuBackdrop();
 
   label("SETTINGS", 64, 36, 46, { color: COLORS.yellow, z: 10 });
   panel(64, 116, 1152, 480, { border: COLORS.cyan, z: 4 });
@@ -520,7 +552,11 @@ scene("game", (routeIndex = 0) => {
     : drivingWidth + trailerWidth * 2;
   const stopTolerance = 16;
   const stops = route.stops.map((s) => ({ ...s, cleared: false, missed: false, penalized: false }));
-  const sigStates = route.signals.map(() => ({ passed: false, released: false, dwell: 0 }));
+  const cameraOffsets = Array.from({ length: train.formation }, (_, i) => {
+    if (!i) return 0;
+    if (i === train.formation - 1) return formationLength - drivingWidth;
+    return drivingWidth / 2 + (i - 0.5) * trailerWidth;
+  });
 
   let distance = 0;
   let speed = 0;
@@ -536,12 +572,10 @@ scene("game", (routeIndex = 0) => {
   let camSlot = 0;
   let hornFlash = 0;
   let overCooldown = 1.2;
-  let warnCooldown = 0;
   let msgTimer = 0;
   let driveMusicSwapped = false;
   let currentAnswer = null;
   let reverse = false;
-  let control = "COASTING";
   let traction = 0;
   let brakePressure = 0;
 
@@ -559,7 +593,7 @@ scene("game", (routeIndex = 0) => {
         draw() {
           const st = getState();
           const d = st.distance;
-          const scroll = d * PX_PER_M - camSlot * 140;
+          const scroll = d * PX_PER_M - cameraOffsets[camSlot];
           const mix = clamp(d / st.route.length, 0, 1);
           let sky;
           if (st.route.theme === "sea") sky = mixRGB(COLORS.skySea, COLORS.skyDusk, mix * 0.55);
@@ -567,7 +601,7 @@ scene("game", (routeIndex = 0) => {
           else sky = mixRGB(COLORS.skyCity, COLORS.skyField, mix);
           drawRect({ pos: vec2(0, 0), width: width(), height: height(), color: sky });
           drawSprite({ sprite: artKey("atmosphere"), pos: vec2(0, 0), width: 1280, height: 720, opacity: 0.82 });
-          const landOffset = (scroll * 0.12) % 2048;
+          const landOffset = ((scroll * 0.12) % 2048 + 2048) % 2048;
           for (let x = -landOffset; x < width(); x += 2048) {
             drawSprite({ sprite: artKey("landscape"), pos: vec2(x, 310), width: 2048, height: 320 });
           }
@@ -622,7 +656,7 @@ scene("game", (routeIndex = 0) => {
             color: mixRGB(COLORS.brown, COLORS.grass, mix * 0.85),
           });
 
-          for (let x = -(scroll % 512); x < width(); x += 512) {
+          for (let x = -((scroll % 512 + 512) % 512); x < width(); x += 512) {
             drawSprite({ sprite: artKey("ballast"), pos: vec2(x, GROUND), width: 512, height: 104 });
           }
           // Third-rail territory: lineside fence and cable trough, no catenary.
@@ -633,84 +667,31 @@ scene("game", (routeIndex = 0) => {
 
           drawRailwayScenery(scroll, st.route.theme);
           for (const stn of st.stops) {
-            const nose = TRAIN_CAB_X + camSlot * 140 + (stn.d - d) * PX_PER_M + drivingWidth / 2;
+            const nose = trackX(stn.d);
             const x1 = nose - formationLength - 65;
             const x2 = nose + 65;
             if (x2 < -80 || x1 > width() + 80) continue;
             drawStationPlatform(x1, x2, nose, stn.name, train.formation || 3, stn.cleared, train.id);
           }
 
-          for (const sig of st.route.signals) {
-            const sx = TRAIN_CAB_X + camSlot * 140 + (sig - d) * PX_PER_M;
-            if (sx < -60 || sx > width() + 60) continue;
-            drawRect({ pos: vec2(sx - 3, 470), width: 6, height: GROUND - 470, color: rgb(88, 96, 102) });
-          }
           for (const section of st.route.speedSections) {
-            // Keep speed boards clear of the full platform footprint and ends.
-            const atStation = st.stops.some(station => {
-              const platformEnd = station.d + (drivingWidth / 2 + 65) / PX_PER_M;
-              const platformStart = platformEnd - (formationLength + 130) / PX_PER_M;
-              return section.d >= platformStart - 5 && section.d <= platformEnd + 5;
-            });
-            if (atStation) continue;
-            const sx = TRAIN_CAB_X + camSlot * 140 + (section.d - d) * PX_PER_M;
+            const sx = trackX(section.d);
             if (sx < -40 || sx > width()+40) continue;
-            drawRect({pos:vec2(sx-2,516),width:4,height:100,color:rgb(161,167,163)});
-            drawCircle({pos:vec2(sx,507),radius:21,color:COLORS.white});
-            drawCircle({pos:vec2(sx,507),radius:21,fill:false,outline:{width:3,color:COLORS.red}});
-            drawText({text:String(section.mph),pos:vec2(sx-14,499),size:18,color:rgb(22,27,29)});
+            drawRect({pos:vec2(sx-2,488),width:4,height:128,color:rgb(161,167,163)});
+            drawCircle({pos:vec2(sx,480),radius:23,color:COLORS.white});
+            drawCircle({pos:vec2(sx,480),radius:23,fill:false,outline:{width:3,color:COLORS.red}});
+            drawText({text:String(section.mph),pos:vec2(sx,480),anchor:"center",size:20,color:rgb(22,27,29)});
           }
         },
       },
     ]);
   }
 
-  /* ---- world sprites ---- */
-
-  const world = [];
-  function worldArt(name, wd, y, height, opts = {}) {
-    const o = art(name, -1000, y, height, Object.assign({ anchor: "bot" }, opts));
-    world.push({ o: o, d: wd, xoff: opts.xoff || 0 });
-    return o;
-  }
-  function worldLabel(str, wd, xoff, y, size, opts = {}) {
-    const o = label(str, -1000, y, size, opts);
-    world.push({ o: o, d: wd, xoff: xoff });
-    return o;
-  }
-  function updateWorld() {
-    for (const w of world) {
-      w.o.pos.x = TRAIN_CAB_X + camSlot * 140 + (w.d - distance) * PX_PER_M + w.xoff;
-      w.o.hidden = w.o.pos.x < -150 || w.o.pos.x > width() + 150;
-    }
-  }
-
-  /* Scenery and station structures now share one architectural renderer.
-     Keep the old sprite set bundled for menus, but avoid mixed world scales. */
-  for (let d = 160; d < 0; d += 132) {
-    const h = hash(d);
-    let name;
-    if (route.theme === "city") {
-      name = d < route.length * 0.72 ? (h > 0.45 ? "office" : "building") : (h > 0.5 ? "tree" : "pine");
-    } else if (route.theme === "sea") {
-      name = h > 0.55 ? "wave" : (h > 0.25 ? "beach" : "pine");
-    } else {
-      name = h > 0.45 ? "tree" : (h > 0.2 ? "pine" : "house");
-    }
-    const onTheWater = name === "wave" || name === "beach";
-    worldArt(name, d, onTheWater ? 604 : 598, onTheWater ? 46 + hash(d + 3) * 14 : 84 + hash(d + 3) * 36,
-      { z: 4, opacity: 0.95 });
-  }
-  for (let d = 300; d < 0; d += 270) {
-    if (hash(d + 11) > 0.48) worldArt("cow", d, 596, 52, { z: 5 });
-  }
-  const signalLamps = route.signals.map((sig) =>
-      worldArt("signalRed", sig, 478, 32, { z: 8, anchor: "center" })
-  );
-
   /* ---- the train ---- */
 
-  const cabX = () => TRAIN_CAB_X + camSlot * 140;
+  const cabX = () => TRAIN_CAB_X + cameraOffsets[camSlot];
+  // The driving nose reaches the speed board at the same distance used by the HUD.
+  const trackX = d => cabX() + drivingWidth / 2 + (d - distance) * PX_PER_M;
   // The Class 375 sprites are long and low (cropped from the real reference).
   // Size the driving car so it never gets wider than ~545 px, then run the
   // carriages at the same height so the whole set's wheels sit on the rails.
@@ -738,10 +719,6 @@ scene("game", (routeIndex = 0) => {
   const doorIcon = emo("door", cabX() + 72, 488, 34, { z: 24 });
   const hornIcon = emo("horn", cabX() + 126, 420, 46, { z: 24 });
   hornIcon.hidden = true;
-  const puffs = [];
-  for (let i = 0; i < 7; i++) {
-    puffs.push({ obj: art("steam", -100, 500, 52, { z: 20, opacity: 0 }), age: i / 7 });
-  }
 
   function refreshTrain(d) {
     const tx = cabX();
@@ -757,13 +734,6 @@ scene("game", (routeIndex = 0) => {
     hornIcon.pos.x = tx + 126;
     hornIcon.hidden = hornFlash <= 0;
     if (hornFlash > 0) hornFlash -= d;
-    for (const p of puffs) {
-      p.age += d * (0.65 + Math.abs(speed) / 80);
-      if (p.age >= 1) p.age = 0;
-      p.obj.pos.x = tx - 112 - p.age * 190;
-      p.obj.pos.y = 504 - Math.sin(p.age * Math.PI) * 72;
-      p.obj.opacity = 0; // Electric multiple units do not emit steam.
-    }
   }
 
   /* ---- HUD ---- */
@@ -774,8 +744,8 @@ scene("game", (routeIndex = 0) => {
 
   panel(412, 10, 218, 62, { border: COLORS.cyan, z: 30, fixed: true });
   emo("stopwatch", 440, 41, 36, { z: 31, fixed: true });
-  const speedText = label("0 mph", 466, 24, 26, { color: COLORS.white, z: 31, fixed: true });
-  const limitText = label("LIMIT 45", 466, 52, 16, { color: COLORS.cyan, z: 31, fixed: true });
+  const speedText = label("0 mph", 466, 18, 30, { color: COLORS.white, z: 31, fixed: true });
+  const limitText = label("", 466, 52, 15, { color: COLORS.cyan, z: 31, fixed: true });
 
   panel(640, 10, 362, 62, { border: COLORS.cyan, z: 30, fixed: true });
   label("NEXT STATION", 656, 18, 14, {color: COLORS.muted, z:31, fixed:true});
@@ -790,13 +760,12 @@ scene("game", (routeIndex = 0) => {
   const progressFill = add([rect(0, 12, { radius: 6 }), pos(12, 82), color(COLORS.green.r, COLORS.green.g, COLORS.green.b), z(30), fixed()]);
   const progressText = label("0%", 1190, 76, 17, { color: COLORS.green, z: 31, fixed: true });
 
-  const warnPanel = add([rect(920, 48, { radius: 10 }), pos(180, 104), color(COLORS.red.r, COLORS.red.g, COLORS.red.b), opacity(0), z(39), fixed()]);
-  const warnText = label("", 640, 116, 21, { color: COLORS.white, anchor: "center", opacity: 0, z: 40, fixed: true });
   const msgPanel = add([rect(740, 48, { radius: 10 }), pos(270, 160), color(COLORS.panel.r, COLORS.panel.g, COLORS.panel.b), opacity(0), outline(2, COLORS.yellow), z(41), fixed()]);
   const msgText = label("", 640, 172, 23, { color: COLORS.yellow, anchor: "center", opacity: 0, z: 42, fixed: true });
   const promptText = label("", 640, 652, 22, { color: COLORS.yellow, anchor: "center", z: 42, fixed: true });
-  label("W POWER / S BRAKE   R DIRECTION   E DOORS   H HORN   Z / X CAMERA   ESC PAUSE",
-    640, 694, 15, { color: COLORS.white, anchor: "center", z: 31, fixed: true });
+  const cameraText = label("", 640, 694, 15,
+    { color: COLORS.white, anchor: "center", z: 31, fixed: true });
+  const displayedSpeed = () => Math.round(Math.abs(speed));
 
   function showMsg(str, col, dur = 1.7) {
     msgText.text = str;
@@ -811,11 +780,11 @@ scene("game", (routeIndex = 0) => {
     routeText.text = route.name.toUpperCase();
     stopText.text = "STOP " + clamp(cleared + 1, 1, stops.length - 1) + " / " + (stops.length - 1)
       + "   -   RUN " + score + " PTS";
-    speedText.text = Math.round(Math.abs(speed)) + " mph";
-    speedText.color = Math.abs(speed) > limit ? COLORS.red : COLORS.white;
-    const change = nextSpeedSection(route, distance);
-    limitText.text = "LIMIT " + limit + (change && change.d-distance <= 800
-      ? " >" + change.mph + " " + Math.round(change.d-distance) + "m" : " MPH");
+    speedText.text = displayedSpeed() + " mph";
+    speedText.color = displayedSpeed() > limit ? COLORS.red : COLORS.white;
+    limitText.text = "LIMIT " + limit + " MPH";
+    cameraText.text = "W POWER / S BRAKE   R DIRECTION   E DOORS   H HORN   Z / X CAMERA "
+      + (camSlot + 1) + "/" + train.formation + "   ESC PAUSE";
     const nextStop = stops.slice(1).find(st => !st.cleared);
     nextStopText.text = nextStop ? nextStop.name : "SERVICE COMPLETE";
     pointsText.text = String(save.points);
@@ -880,7 +849,7 @@ scene("game", (routeIndex = 0) => {
     function answer(i) {
       if (phase !== "question" || questionPhase !== "asking") return;
       if (i !== q.correct) {
-        score = Math.max(0, score - 10);
+        score -= 10;
         penalties++;
         tiles[i].color = rgb(COLORS.red.r, COLORS.red.g, COLORS.red.b);
         emo("cross", places[i][0] + 306, places[i][1] + 49, 44,
@@ -958,12 +927,6 @@ scene("game", (routeIndex = 0) => {
     }
   }
 
-  function flashRed() {
-    const flash = add([rect(width(), height()), pos(0, 0), color(COLORS.red.r, COLORS.red.g, COLORS.red.b),
-      opacity(0.26), z(60), fixed()]);
-    wait(0.16, () => flash.destroy());
-  }
-
   function finishRoute(timeUp) {
     if (banked) return;
     banked = true;
@@ -973,8 +936,9 @@ scene("game", (routeIndex = 0) => {
 
     const timeBonus = 0;
     const mult = 1;
-    const finalScore = Math.max(0, Math.round((score + timeBonus) * mult));
-    bankPoints(finalScore);
+    const finalScore = Math.round((score + timeBonus) * mult);
+    const earned = Math.max(0, finalScore);
+    bankPoints(earned);
 
     let stars = 0;
     if (!timeUp) {
@@ -998,7 +962,7 @@ scene("game", (routeIndex = 0) => {
     goto("result", {
       routeIndex: routeIndex,
       score: finalScore,
-      runScore: score,
+      earned: earned,
       timeBonus: Math.round(timeBonus * mult),
       penalties: penalties,
       cleared: cleared,
@@ -1057,19 +1021,17 @@ scene("game", (routeIndex = 0) => {
 
     elapsed += d;
 
-    const cameraMode = Math.abs(speed) < 1 && doorsOpen;
-    const accelHeld = isKeyDown("w") || (isKeyDown("up") && !cameraMode);
-    const brakeHeld = isKeyDown("s") || (isKeyDown("down") && !cameraMode);
+    const accelHeld = isKeyDown("w") || isKeyDown("up");
+    const brakeHeld = isKeyDown("s") || isKeyDown("down");
 
     const doorsClosing = TrainAudio.doorsClosing(train.id);
-    control = brakeHeld ? "BRAKING" : accelHeld ? (doorsOpen || doorsClosing ? "DOOR INTERLOCK" : "POWER APPLIED") : "COASTING";
     const powerRequested = accelHeld && !brakeHeld && !doorsOpen && !doorsClosing;
     if (doorsClosing) { traction = 0; speed = 0; }
     // Short, game-friendly control ramps retain weight without sluggishness.
     // Values below are mph/s, not metres/s squared.
     traction += clamp((powerRequested ? 1 : 0) - traction, -d * 12, d * 4);
     brakePressure += clamp((brakeHeld ? 1 : 0) - brakePressure, -d * 8, d * 6);
-    TrainAudio.update(train.id, powerRequested && brakePressure < 0.1, speed, d, brakeHeld);
+    TrainAudio.update(train.id, powerRequested && brakePressure < 0.1, speed, d, brakePressure);
     const absSpeed = Math.abs(speed);
     const resistance = absSpeed > 0 ? 0.025 + 0.000018 * absSpeed * absSpeed : 0;
     // Constant tractive effort at low speed, approximately constant power
@@ -1089,14 +1051,13 @@ scene("game", (routeIndex = 0) => {
     }
     speed = clamp(speed, -18, train.topSpeed);
 
-    const prevDistance = distance;
     distance = clamp(distance + speed * 0.44704 * d, 0, route.length + 200);
 
     const limit = speedLimitAt(route, distance);
-    if (Math.abs(speed) > limit + 2) {
+    if (displayedSpeed() > limit) {
       overCooldown -= d;
       if (overCooldown <= 0) {
-        score = Math.max(0, score - 20);
+        score -= 20;
         penalties++;
         overCooldown = 3.2;
         showMsg("OVER SPEED -20", COLORS.red);
@@ -1106,38 +1067,12 @@ scene("game", (routeIndex = 0) => {
       overCooldown = Math.min(overCooldown, 0.6);
     }
 
-    route.signals.forEach((sig, i) => {
-      const st = sigStates[i];
-      if (!st.released && sig-distance >= 0 && sig-distance <= 35 && Math.abs(speed) < 0.5) {
-        st.dwell += d;
-        if (st.dwell >= 1.2) {
-          st.released = true;
-          signalLamps[i].use(sprite(artKey("signalGreen")));
-          showMsg("SIGNAL CLEARED - PROCEED", COLORS.green);
-        }
-      } else if (!st.released) st.dwell = 0;
-      if (!st.passed && prevDistance < sig && distance >= sig) {
-        st.passed = true;
-        signalLamps[i].use(sprite(artKey("signalGreen")));
-        if (!st.released) {
-          score = Math.max(0, score - 50);
-          penalties++;
-          Sfx.play("spad");
-          flashRed();
-          showMsg("SPAD! PASSED RED SIGNAL -50", COLORS.red, 2.2);
-        } else {
-          score += 10;
-          showMsg("SIGNAL CLEARED +10", COLORS.green);
-        }
-      }
-    });
-
     stops.forEach((st, i) => {
       if (i === 0 || st.cleared) return;
       if (!st.missed && !st.penalized && distance > st.d + 80) {
         st.missed = true;
         st.penalized = true;
-        score = Math.max(0, score - 40);
+        score -= 40;
         penalties++;
         Sfx.play("wrong");
         showMsg("SKIPPED " + st.name.toUpperCase() + " -40", COLORS.red, 2.2);
@@ -1147,29 +1082,6 @@ scene("game", (routeIndex = 0) => {
         showMsg("BACK ON TRACK - STOP AT " + st.name.toUpperCase(), COLORS.yellow);
       }
     });
-
-    // Warning board for the next red signal.
-    let warningDistance = null;
-    route.signals.forEach((sig, i) => {
-      if (!sigStates[i].passed && !sigStates[i].released && sig >= distance && sig - distance < 260) {
-        if (warningDistance === null || sig < warningDistance) warningDistance = sig;
-      }
-    });
-    if (warningDistance !== null) {
-      warnPanel.opacity = 0.88;
-      warnText.opacity = 1;
-      warnText.text = "RED SIGNAL IN " + Math.round(warningDistance - distance) + " m - BRAKE NOW (-50)";
-      warnCooldown -= d;
-      if (warnCooldown <= 0) {
-        warnCooldown = 0.85;
-        Sfx.play("warning");
-      }
-    } else {
-      warnPanel.opacity = 0;
-      warnText.opacity = 0;
-      warnText.text = "";
-      warnCooldown = 0;
-    }
 
     // Stop-zone prompt.
     const nearest = stops.slice(1).filter((st) => !st.cleared)
@@ -1204,7 +1116,6 @@ scene("game", (routeIndex = 0) => {
       if (!Sfx.muted) Sfx.startMusic("country");
     }
 
-    updateWorld();
     refreshTrain(d);
     refreshHud();
   });
@@ -1219,21 +1130,17 @@ scene("game", (routeIndex = 0) => {
   onKeyPress("h", () => {
     if (phase !== "drive") return;
     hornFlash = 1.1;
-    if (!TrainAudio.soundHorn(train.id)) Sfx.play("horn");
+    TrainAudio.soundHorn(train.id);
     showMsg("TWO-TONE HORN", COLORS.yellow, 0.8);
   });
-  onKeyPress("z", () => {
-    if (phase === "drive" && Math.abs(speed) < 1 && doorsOpen) camSlot = Math.max(0, camSlot - 1);
-  });
-  onKeyPress("x", () => {
-    if (phase === "drive" && Math.abs(speed) < 1 && doorsOpen) camSlot = Math.min((train.formation || 3) * 4, camSlot + 1);
-  });
-  onKeyPress("up", () => {
-    if (phase === "drive" && Math.abs(speed) < 1 && doorsOpen) camSlot = Math.min((train.formation || 3) * 4, camSlot + 1);
-  });
-  onKeyPress("down", () => {
-    if (phase === "drive" && Math.abs(speed) < 1 && doorsOpen) camSlot = Math.max(0, camSlot - 1);
-  });
+  function moveCamera(step) {
+    if (phase !== "drive") return;
+    camSlot = clamp(camSlot + step, 0, cameraOffsets.length - 1);
+    refreshTrain(0);
+    refreshHud();
+  }
+  onKeyPress("z", () => moveCamera(1));
+  onKeyPress("x", () => moveCamera(-1));
   for (let i = 1; i <= 4; i++) {
     onKeyPress(String(i), () => {
       if (phase === "question" && questionPhase === "asking" && currentAnswer) {
@@ -1245,7 +1152,6 @@ scene("game", (routeIndex = 0) => {
     if (phase === "drive" || phase === "paused") togglePause();
   });
 
-  updateWorld();
   refreshTrain(0);
   refreshHud();
   showMsg("PRESS E TO OPEN THE DOORS", COLORS.yellow, 3.2);
@@ -1254,9 +1160,7 @@ scene("game", (routeIndex = 0) => {
 /* ---------- FRAME 12: results ---------- */
 
 scene("result", (data) => {
-  let t = 0;
-  addMenuBackdrop(() => t);
-  onUpdate(() => { t += dt(); });
+  addMenuBackdrop();
   Sfx.startMusic("win");
 
   const R = ROUTES[data.routeIndex] || ROUTES[0];
@@ -1269,10 +1173,10 @@ scene("result", (data) => {
 
   starRow(250, 214, data.stars, 62);
   label(String(data.score), 640, 250, 76, { color: COLORS.yellow, z: 8 });
-  label("POINTS EARNED", 640, 332, 21, { color: COLORS.muted, z: 8, anchor: "center" });
+  label("RUN SCORE", 640, 332, 21, { color: COLORS.muted, z: 8, anchor: "center" });
 
   const rows = [
-    ["check", "Stop arrivals and correct answers", "+" + data.runScore],
+    ["check", "Points added to your bank", "+" + data.earned],
     ["station", "Station tasks completed", data.cleared + "/" + data.totalStops],
     ["warn", "Penalties (speeding / answers / skips)", String(data.penalties)],
     ["coin", "Banked total", String(data.totalPoints)],

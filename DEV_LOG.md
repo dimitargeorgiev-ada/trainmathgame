@@ -1,10 +1,5 @@
 # Train Math — Development Log
 
-A simple record of additions and changes. Early stages are reconstructed
-from the storyboard and project files, rather than dated development notes.
-
-## Early development
-
 ### Step 1 — Project setup
 - Created the HTML page, game canvas and CSS.
 - Added KAPLAY, JavaScript files and a local Python server.
@@ -28,8 +23,6 @@ from the storyboard and project files, rather than dated development notes.
 - Added menus, three fictional routes and train selection.
 - Added unlocks, saved scores, stars and results.
 - Included a tutorial, red signals and a route timer.
-
-## Later improvements
 
 ### Step 6 — Review
 - Reviewed the first playable game and identified improvements.
@@ -104,23 +97,11 @@ from the storyboard and project files, rather than dated development notes.
 - Changed the general interface to sans-serif.
 - Kept departure boards in monospace.
 
-## Checks completed during development
-
-- Checked JavaScript syntax and browser gameplay.
-- Checked train selection, routes, acceleration and braking.
-- Checked platform boundaries at different camera positions.
-- Checked 100 non-repeating questions per difficulty.
-- Checked sound playback, stopping and the door interlock.
-
-## Current game
-
-- Three trains: Class 375, Class 700 and Class 465.
-- Three shortened Southeastern-inspired routes.
-- Exterior driving, UK-style stations and varied maths tasks.
-- No timer or red-signal stops.
-
-## Follow-up work
-
-- Review station layouts visually in a desktop browser.
-- Check sound-loop quality and volume balance.
-- See `ASSET_LIST.md` and `assets/audio/SOURCES.md` for credits and sound-source details.
+### Feedback changes
+- Added fullscreen and responsive scaling. The menu background stays still when switching screens.
+- Made the speed HUD show the current limit only. The limit changes when the front of the train passes a speed board; the speed readout turns red only when the displayed speed is above the limit.
+- Removed the remaining red signals, warnings and penalties. Run scores can go below zero without taking away previously banked points.
+- Added a confirmation screen for train purchases and improved Class 375 horn playback.
+- Changed Z / X to move the exterior camera towards the rear / front one carriage at a time, independently of the doors and driving controls.
+- Increased the scenery scroll by 5% at the same speed to make driving feel slightly faster.
+- Added speed- and pressure-sensitive braking sounds for the Class 375 and 700, alongside the Class 465 recording.

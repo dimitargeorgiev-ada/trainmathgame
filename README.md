@@ -1,5 +1,13 @@
 # Train Math - Drive, Stop, Solve!
 
+## Current controls and driving rules
+
+- **F** or the **Fullscreen** button expands the game while keeping its aspect ratio.
+- **Z / X** moves the exterior camera towards the rear or front by one car, even while driving. **W / Up** applies power; **S / Down** brakes.
+- The HUD shows the current speed limit. It changes when the front of the train passes a speed board; the speed readout is red only when the displayed speed exceeds the limit.
+- Routes have no red signals. Penalties can make the run score negative, but previously banked points are kept.
+- Paid trains require confirmation before points are spent.
+
 ## Project documentation
 
 - [Asset list](ASSET_LIST.md): artwork, sounds, fonts, code-drawn assets and source credits.
@@ -12,8 +20,9 @@ historical sections further down this README describe superseded features.
 ## Fleet audio
 
 Class 375 and Class 465 now have separate SCR Wiki acceleration, door-open,
-door-close and horn clips. Class 465 also plays its deceleration recording
-under braking. Train audio stops on pause, mute or leaving the route.
+door-close and horn clips. Class 465 uses its recorded deceleration loop;
+Class 375 and 700 use distinct synthesised braking effects that fade with
+speed and brake pressure. Train audio stops on pause, mute or leaving the route.
 Class 375 uses related Electrostar substitutes; the 465 horn is SCR Wiki's
 shared Class 380-named clip. Source details are in `assets/audio/SOURCES.md`.
 
@@ -202,7 +211,7 @@ Then open **http://localhost:8001**. Train Math uses port 8001 by default so it 
 | C | Switch driver cab / exterior view |
 | E | Open / close doors at a platform; open doors to trigger the question |
 | H | Sound the two-tone horn |
-| Z / X or UP / DOWN while stopped | Move the camera along the train |
+| Z / X | Move the camera towards the rear / front |
 | 1 - 4 or click a tile | Answer the station question (no timer) |
 | ESC | Pause / resume |
 

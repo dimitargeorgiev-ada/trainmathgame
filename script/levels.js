@@ -19,7 +19,6 @@ const ROUTES = [
       { d: 8190, name: "Westcombe Park" },
       { d: 9110, name: "Charlton" },
     ],
-    signals: [2900, 6700, 8600],
     speedSections: [
       { d: 0, mph: 20 }, { d: 500, mph: 40 }, { d: 1800, mph: 60 },
       { d: 4400, mph: 40 }, { d: 5700, mph: 30 }, { d: 6600, mph: 40 },
@@ -45,7 +44,6 @@ const ROUTES = [
       { d: 33150, name: "Westgate-on-Sea" },
       { d: 36670, name: "Margate" },
     ],
-    signals: [7400, 21100, 34600],
     speedSections: [
       { d: 0, mph: 25 }, { d: 800, mph: 60 }, { d: 2200, mph: 75 },
       { d: 10300, mph: 50 }, { d: 12300, mph: 60 }, { d: 16300, mph: 40 },
@@ -72,7 +70,6 @@ const ROUTES = [
       { d: 20800, name: "Hildenborough" },
       { d: 25600, name: "Tonbridge" },
     ],
-    signals: [7400, 17500, 23400],
     speedSections: [
       { d: 0, mph: 40 }, { d: 1000, mph: 70 }, { d: 3700, mph: 90 },
       { d: 9500, mph: 75 }, { d: 12900, mph: 40 }, { d: 14700, mph: 70 },
@@ -138,10 +135,6 @@ function speedLimitAt(route, d) {
     limit = section.mph;
   }
   return limit;
-}
-
-function nextSpeedSection(route, d) {
-  return route.speedSections.find(section => section.d > d) || null;
 }
 
 /* Railway operations questions connect the station gates to the journey. */

@@ -5,30 +5,50 @@ kaplay({
   width: 1280,
   height: 720,
   canvas: document.getElementById("game-content"),
+  letterbox: true,
   background: [96, 142, 176],
   font: "sans-serif",
 });
 
+const stage = document.getElementById("stage");
+const fullscreenButton = document.getElementById("fullscreen-toggle");
+function syncFullscreenButton() {
+  const active = document.fullscreenElement === stage || stage.classList.contains("expanded");
+  fullscreenButton.textContent = active ? "Exit fullscreen" : "Fullscreen";
+  fullscreenButton.setAttribute("aria-pressed", String(active));
+}
+async function toggleGameFullscreen() {
+  if (stage.classList.contains("expanded")) {
+    stage.classList.remove("expanded");
+  } else if (document.fullscreenElement === stage) {
+    await document.exitFullscreen();
+  } else {
+    try { await stage.requestFullscreen(); }
+    catch { stage.classList.add("expanded"); }
+  }
+  syncFullscreenButton();
+  document.getElementById("game-content").focus();
+}
+fullscreenButton.addEventListener("click", toggleGameFullscreen);
+document.addEventListener("fullscreenchange", syncFullscreenButton);
+document.addEventListener("keydown", event => {
+  if (event.key.toLowerCase() !== "f" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  toggleGameFullscreen();
+});
+
 // Every sprite / icon below is a sprite from https://openmoji.org/
 const EMOJI = {
-  locomotive: "1F682", railCar: "1F683", highSpeed: "1F684", bullet: "1F685",
-  train: "1F686", metro: "1F687", station: "1F689", track: "1F6E4",
-  signal: "1F6A5", ticket: "1F3AB", horn: "1F4EF", loudspeaker: "1F4E2",
-  door: "1F6AA", bell: "1F514", mute: "1F507", volume: "1F50A",
-  alarm: "23F0", stopwatch: "23F1", timer: "23F2", clock: "1F570",
-  check: "2705", cross: "274C", question: "2753", warn: "26A0",
+  locomotive: "1F682",
+  train: "1F686", station: "1F689", track: "1F6E4",
+  ticket: "1F3AB", horn: "1F4EF",
+  door: "1F6AA", mute: "1F507", volume: "1F50A",
+  alarm: "23F0", stopwatch: "23F1",
+  check: "2705", cross: "274C", warn: "26A0",
   lock: "1F512", star: "2B50", coin: "1FA99", trophy: "1F3C6",
-  medal: "1F947", bulb: "1F4A1", book: "1F4D6", gear: "2699",
-  home: "1F3E0", pause: "23F8", flag: "1F3C1", chart: "1F4CA",
-  sparkles: "2728", party: "1F389", fireworks: "1F386",
-  thumbsUp: "1F44D", thumbsDown: "1F44E",
-  green: "1F7E2", red: "1F534", yellow: "1F7E1", blue: "1F535",
-  black: "2B1B", white: "2B1C", abacus: "1F9EE", brain: "1F9E0",
-  city: "1F3D9", dusk: "1F306", sunrise: "1F304",
-  tree: "1F333", pine: "1F332", cow: "1F404",
-  house: "1F3E1", office: "1F3E2", building: "1F3D7",
-  bridge: "1F309", wave: "1F30A", beach: "1F3D6",
-  mountain: "1F5FB", person: "1F9D1", child: "1F9D2", steam: "1F4A8",
+  bulb: "1F4A1", book: "1F4D6", gear: "2699",
+  home: "1F3E0", pause: "23F8", flag: "1F3C1",
+  blue: "1F535", abacus: "1F9EE",
 };
 
 function emojiKey(name) { return "emoji_" + EMOJI[name]; }
@@ -49,23 +69,9 @@ const ART = {
   landscape: { file: "landscape.png", w: 2048, h: 320 },
   trainCommuter: { file: "train_commuter.png", w: 622, h: 119 },
   trainHighSpeed: { file: "train_highspeed.png", w: 681, h: 188 },
-  railCar: { file: "rail_car.png", w: 599, h: 119 },
   railCarSe: { file: "rail_car_se.png", w: 599, h: 119 },
   railCar700: { file: "rail_car_700.png", w: 666, h: 188 },
   station: { file: "station.png", w: 256, h: 160 },
-  signalRed: { file: "signal_lamp_red.png", w: 64, h: 64 },
-  signalGreen: { file: "signal_lamp_green.png", w: 64, h: 64 },
-  steam: { file: "steam.png", w: 96, h: 96 },
-  tree: { file: "tree.png", w: 128, h: 160 },
-  pine: { file: "pine.png", w: 128, h: 176 },
-  cow: { file: "cow.png", w: 128, h: 96 },
-  house: { file: "house.png", w: 128, h: 144 },
-  office: { file: "office.png", w: 128, h: 176 },
-  building: { file: "building.png", w: 128, h: 152 },
-  wave: { file: "wave.png", w: 160, h: 64 },
-  beach: { file: "beach.png", w: 144, h: 64 },
-  person: { file: "person.png", w: 64, h: 96 },
-  child: { file: "child.png", w: 56, h: 80 },
 };
 
 function artKey(name) { return "art_" + name; }
@@ -94,7 +100,7 @@ const COLORS = {
   rail: rgb(74, 82, 88),
 };
 
-const PX_PER_M = 12;      // consistent scale: long eight-car sets fit between stops
+const PX_PER_M = 12.6;    // Slightly quicker scenery motion at the same indicated speed.
 const TRAIN_CAB_X = 470;  // the cab stays here; the world scrolls past it
 const GROUND = 616;       // top of the platforms / track bed
 const SAVE_KEY = "train-math-save-v1";
@@ -114,6 +120,7 @@ const DEFAULT_SAVE = {
 };
 
 let save = loadSave();
+let regularSave = null;
 
 function loadSave() {
   let data = null;
@@ -127,6 +134,7 @@ function loadSave() {
 }
 
 function storeSave() {
+  if (regularSave !== null) return;
   try { setData(SAVE_KEY, save); } catch (e) { /* private browsing: keep in memory */ }
 }
 
@@ -158,11 +166,18 @@ function mixRGB(a, b, t) {
 }
 
 /* Recorded train audio plus synthesised UI effects. */
+const BRAKE_TONES = {
+  class375: { low: 105, high: 260, filter: 580 },
+  class700: { low: 140, high: 340, filter: 760 },
+};
+
 const TrainAudio = {
   sets: {},
   activeTrain: null,
   powered: false,
   braking: false,
+  syntheticBrake: null,
+  brakeNoise: null,
   closingTrain: null,
   closingUntil: 0,
   init() {
@@ -205,12 +220,69 @@ const TrainAudio = {
   },
   soundHorn(trainId) {
     const set = this.sets[trainId];
-    if (!set || Sfx.muted) return false;
-    set.horn.currentTime = 0;
-    this.play(set.horn);
-    return true;
+    if (Sfx.muted) return;
+    const horn = set?.horn;
+    if (!horn || horn.error) { Sfx.play("horn"); return; }
+    // Audio.update() switches sets on its first frame. Initialise it before
+    // playing so a horn sounded just after entering a route isn't stopped.
+    if (this.activeTrain !== trainId) {
+      this.stop();
+      this.activeTrain = trainId;
+    }
+    horn.currentTime = 0;
+    horn.volume = 1;
+    horn.play()?.catch(error => {
+      if (error.name !== "AbortError" && this.activeTrain === trainId) Sfx.play("horn");
+    });
   },
-  update(trainId, powered, speed, delta, braking = false) {
+  updateSyntheticBrake(trainId, speedLevel, pressure) {
+    const profile = BRAKE_TONES[trainId];
+    if (!profile || pressure <= 0) {
+      this.stopSyntheticBrake();
+      return;
+    }
+    const ctx = Sfx.ensure();
+    if (!ctx) return;
+    if (!this.syntheticBrake) {
+      if (!this.brakeNoise) {
+        const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        this.brakeNoise = buffer;
+      }
+      const tone = ctx.createOscillator();
+      tone.type = "triangle";
+      const noise = ctx.createBufferSource();
+      noise.buffer = this.brakeNoise;
+      noise.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = profile.filter;
+      filter.Q.value = 0.7;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      noise.connect(filter).connect(gain);
+      tone.connect(gain).connect(ctx.destination);
+      tone.start();
+      noise.start();
+      this.syntheticBrake = { tone, noise, gain };
+    }
+    const { tone, gain } = this.syntheticBrake;
+    const now = ctx.currentTime;
+    tone.frequency.setTargetAtTime(profile.low + (profile.high - profile.low) * speedLevel, now, 0.06);
+    gain.gain.setTargetAtTime(pressure * (0.025 + speedLevel * 0.07), now, 0.05);
+  },
+  stopSyntheticBrake(immediate = false) {
+    if (!this.syntheticBrake) return;
+    const { tone, noise, gain } = this.syntheticBrake;
+    this.syntheticBrake = null;
+    const now = Sfx.ctx.currentTime;
+    if (immediate) gain.disconnect();
+    else gain.gain.setTargetAtTime(0, now, 0.025);
+    tone.stop(now + (immediate ? 0 : 0.12));
+    noise.stop(now + (immediate ? 0 : 0.12));
+  },
+  update(trainId, powered, speed, delta, brakePressure = 0) {
     if (this.activeTrain !== trainId) {
       this.stop();
       this.activeTrain = trainId;
@@ -219,13 +291,16 @@ const TrainAudio = {
     if (!set) return;
     const motor = set.motor;
     const moving = Math.abs(speed) > 0.5 && !Sfx.muted;
-    const decelerating = moving && braking && !!set.deceleration;
+    const decelerating = moving && brakePressure > 0.02;
     const active = !Sfx.muted && !decelerating && (moving || powered);
     const speedLevel = Math.min(Math.abs(speed) / 100, 1);
     const target = active ? (powered ? 0.35 : 0.16) + speedLevel * 0.25 : 0;
+    const recordedBrake = set.deceleration && !set.deceleration.error;
+    this.updateSyntheticBrake(trainId, speedLevel, decelerating && !recordedBrake ? brakePressure : 0);
     // Keep playback position through changes in traction; crossfade between
     // power/coasting and braking rather than restarting the clip every frame.
-    for (const [audio, volume] of [[motor, target], [set.deceleration, decelerating ? 0.4 + speedLevel * 0.2 : 0]]) {
+    const brakeVolume = decelerating && recordedBrake ? brakePressure * (0.4 + speedLevel * 0.2) : 0;
+    for (const [audio, volume] of [[motor, target], [set.deceleration, brakeVolume]]) {
       if (!audio) continue;
       if (volume > 0 && audio.paused) {
         audio.volume = 0;
@@ -241,6 +316,7 @@ const TrainAudio = {
     this.braking = decelerating;
   },
   stop() {
+    this.stopSyntheticBrake(true);
     for (const set of Object.values(this.sets)) {
       for (const audio of Object.values(set)) {
         audio.pause();
@@ -324,11 +400,6 @@ const Sfx = {
       case "horn":
         this.tone(392, 0.28, { type: "sawtooth", vol: 0.045 });
         setTimeout(() => this.tone(523, 0.32, { type: "sawtooth", vol: 0.045 }), 150);
-        break;
-      case "brake": this.noise(0.36, 0.07); this.tone(220, 0.28, { type: "sawtooth", vol: 0.03, slide: -110 }); break;
-      case "spad":
-        this.tone(140, 0.38, { type: "sawtooth", vol: 0.07, slide: -70 });
-        this.noise(0.26, 0.09);
         break;
       case "warning": this.tone(760, 0.09, { type: "square", vol: 0.025 }); break;
       case "correct":

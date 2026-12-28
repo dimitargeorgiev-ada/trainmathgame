@@ -10,7 +10,7 @@ html, body {
 }
 
 #wrapper {
-  max-width: 1280px;
+  width: min(100%, max(45rem, calc((100dvh - 7rem) * 16 / 9 + 32px)));
   margin: 0 auto;
   padding: 12px 16px 18px;
 }
@@ -26,6 +26,17 @@ html, body {
 }
 
 #topbar { padding: 4px 4px 10px; }
+
+#topbar button {
+  padding: 5px 10px;
+  border: 1px solid #9bb7c4;
+  border-radius: 4px;
+  background: #17252e;
+  color: #e6f4f8;
+  cursor: pointer;
+}
+#developer-toggle { margin-left: auto; }
+#developer-toggle[aria-pressed="true"] { border-color: #e2b85b; color: #e2b85b; }
 
 #topbar .brand {
   font-weight: 800;
@@ -54,4 +65,26 @@ html, body {
   width: 100%;
   height: 100%;
   outline: none;
+}
+
+#stage:fullscreen, #stage.expanded {
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+#stage.expanded {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+}
+
+body:has(#stage.expanded) { overflow: hidden; }
+#wrapper:has(#stage.expanded) #fullscreen-toggle {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 21;
 }

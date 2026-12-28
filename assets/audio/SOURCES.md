@@ -1,5 +1,8 @@
 # User-supplied SCR Wiki sound sources
 
+Class 375 and 700 braking sounds are synthesised in `script/config.js`;
+they do not use separate recordings.
+
 ## Additional SCR Wiki sets
 
 Downloaded using `tools/import_audio.py`. These files retain their original
